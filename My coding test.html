@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Quiz Game</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+body {
+  margin:0;
+  padding:0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, skyblue, purple);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+.quiz-container {
+  background:white;
+  border-radius:20px;
+  box-shadow:0 15px 40px rgba(0,0,0,0.3);
+  width: 400px;
+  padding:30px;
+  text-align:center;
+}
+h2 {
+  margin-bottom:20px;
+  color:black;
+}
+#timer {
+  font-weight:600;
+  margin-bottom:15px;
+  color:purple;
+}
+.option {
+  display:block;
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border:none;
+  border-radius:10px;
+  background:white;
+  cursor:pointer;
+  font-size:16px;
+  transition: 0.3s;
+}
+.option:hover {
+  background:white;
+}
+#nextBtn, #retryBtn {
+  margin-top:15px;
+  padding:12px 25px;
+  border:none;
+  border-radius:10px;
+  background:purple;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  transition: 0.3s;
+}
+#nextBtn:hover, #retryBtn:hover {
+  background:purple;
+}
+#result {
+  font-size:16px;
+  font-weight:600;
+  margin-top:20px;
+}
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+  <h2>JavaScript Quiz</h2>
+  <div id="timer">Time: 10</div>
+  <p id="question"></p>
+  <button class="option" onclick="checkAnswer(0)" id="opt0"></button>
+  <button class="option" onclick="checkAnswer(1)" id="opt1"></button>
+  <button class="option" onclick="checkAnswer(2)" id="opt2"></button>
+  <button class="option" onclick="checkAnswer(3)" id="opt3"></button>
+  <button id="nextBtn" onclick="nextQuestion()">Next</button>
+  <div id="result"></div>
+  <button id="retryBtn" onclick="retryQuiz()" style="display:none;">Dubara Koshish karen</button>
+</div>
+
+<script>
+let quiz = [
+  {
+    q: "JavaScript is a ______ language.",
+    options: ["Markup", "Styling", "Programming", "Database"],
+    correct: 2
+  },
+  {
+    q: "What does HTML stand for?",
+    options: [
+      "Hyper Text Markup Language",
+      "High Text Machine Language",
+      "Hyper Tool Multi Language",
+      "None of these"
+    ],
+    correct: 0
+  },
+  {
+    q: "Which symbol is used for comments in JavaScript?",
+    options: ["//", "<!-- -->", "#", "**"],
+    correct: 0
+  }
+];
+
+let current = 0;
+let score = 0;
+let time = 10;
+let timer;
+
+function loadQuestion() {
+  document.getElementById("question").innerText = quiz[current].q;
+  for (let i = 0; i < 4; i++) {
+    document.getElementById("opt" + i).innerText = quiz[current].options[i];
+    document.getElementById("opt" + i).disabled = false;
+    document.getElementById("opt" + i).style.background = "#f3f4f6";
+  }
+  document.getElementById("result").innerText = "";
+  document.getElementById("nextBtn").style.display = "none";
+
+  time = 10;
+  document.getElementById("timer").innerText = "Time: " + time;
+  clearInterval(timer);
+  startTimer();
+}
+
+function startTimer() {
+  timer = setInterval(function() {
+    time--;
+    document.getElementById("timer").innerText = "Time: " + time;
+    if(time <= 0){
+      clearInterval(timer);
+      autoNext();
+    }
+  }, 1000);
+}
+
+function checkAnswer(option){
+  clearInterval(timer);
+  for(let i=0;i<4;i++){
+    document.getElementById("opt"+i).disabled = true;
+  }
+  if(option === quiz[current].correct){
+    score++;
+    document.getElementById("opt"+option).style.background = "#34d399";
+  } else {
+    document.getElementById("opt"+option).style.background = "#f87171";
+    document.getElementById("opt"+quiz[current].correct).style.background = "#34d399";
+  }
+  document.getElementById("nextBtn").style.display = "block";
+}
+
+function autoNext(){
+  for(let i=0;i<4;i++){
+    document.getElementById("opt"+i).disabled = true;
+  }
+  document.getElementById("opt"+quiz[current].correct).style.background = "#34d399";
+  document.getElementById("nextBtn").style.display = "block";
+}
+
+function nextQuestion(){
+  current++;
+  if(current < quiz.length){
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult(){
+  document.getElementById("question").innerText = "";
+  document.getElementById("timer").innerText = "";
+  for(let i=0;i<4;i++){
+    document.getElementById("opt"+i).style.display = "none";
+  }
+  document.getElementById("nextBtn").style.display = "none";
+  document.getElementById("result").innerHTML = 
+    "Correct Answers: "+score+"<br>"+
+    "Wrong Answers: "+(quiz.length - score)+"<br>"+
+    "Final Score: "+score+" / "+quiz.length;
+  document.getElementById("retryBtn").style.display = "block";
+}
+
+function retryQuiz(){
+  current = 0;
+  score = 0;
+  for(let i=0;i<4;i++){
+    document.getElementById("opt"+i).style.display = "block";
+  }
+  document.getElementById("retryBtn").style.display = "none";
+  loadQuestion();
+}
+loadQuestion();
+</script>
+
+</body>
+</html>
